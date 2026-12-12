@@ -5,8 +5,8 @@ local Config = {
     GetKeyURL = "https://obsessionhub.vercel.app/getkey",
 
     ScriptBase = "https://raw.githubusercontent.com/FvckJiro/MineCraft/refs/heads/main/src/",
-    Discord   = "https://discord.gg/D8SM7VfTKZ",          -- "" to hide the button
-    Premium   = "https://discord.gg/blackcloverhub",      -- "" to hide the button
+    Discord   = "https://discord.gg/5qHUxHzZDm",          -- "" to hide the button
+    Premium   = "https://discord.gg/5qHUxHzZDm",      -- "" to hide the button
 
     RememberKey = true,
     CloseAfterLoad = true,
