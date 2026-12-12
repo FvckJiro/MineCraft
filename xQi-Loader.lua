@@ -4,7 +4,7 @@ local Config = {
     Website   = "https://obsessionhub.vercel.app",        -- key site, no trailing slash
     GetKeyURL = "https://obsessionhub.vercel.app/getkey",
 
-    ScriptBase = "https://raw.githubusercontent.com/LazyJiroHub/MineCraft/refs/heads/main/src/",
+    ScriptBase = "https://raw.githubusercontent.com/FvckJiro/MineCraft/refs/heads/main/src/",
     Discord   = "https://discord.gg/D8SM7VfTKZ",          -- "" to hide the button
     Premium   = "https://discord.gg/blackcloverhub",      -- "" to hide the button
 
