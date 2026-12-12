@@ -151,10 +151,44 @@ local function scriptUrl(entry)
     return (Config.ScriptBase or "") .. (entry.file or "")
 end
 
+local function looksLikeHttpError(body)
+    local head = body:sub(1, 64):lower()
+    return head:match("^%s*404") ~= nil
+        or head:match("^%s*400") ~= nil
+        or head:find("not found", 1, true) ~= nil
+        or head:match("^%s*<!doctype") ~= nil
+        or head:match("^%s*<html") ~= nil
+end
+
+local function candidateUrls(entry)
+    local urls = { scriptUrl(entry) }
+    if not (entry.url and entry.url ~= "") then
+        local base = Config.ScriptBase or ""
+        local file = entry.file or ""
+        -- fallback: same repo without refs/heads, then the master branch
+        local alt1 = base:gsub("/refs/heads/", "/")
+        local alt2 = alt1:gsub("/main/", "/master/")
+        for _, b in ipairs({ alt1, alt2 }) do
+            local u = b .. file
+            if u ~= urls[1] and u ~= urls[#urls] then table.insert(urls, u) end
+        end
+    end
+    return urls
+end
+
 local function loadScript(entry)
-    local ok, source = pcall(function() return game:HttpGet(scriptUrl(entry), true) end)
-    if not ok or type(source) ~= "string" or #source < 1 then
-        notify("xQi", "Couldn't download: " .. entry.name, 5)
+    local source, lastErr
+    for _, url in ipairs(candidateUrls(entry)) do
+        local ok, body = pcall(function() return game:HttpGet(url, true) end)
+        if ok and type(body) == "string" and #body > 0 and not looksLikeHttpError(body) then
+            source = body
+            break
+        end
+        lastErr = ok and "404 / not found at " .. url or tostring(body)
+    end
+    if not source then
+        notify("xQi", "Couldn't download " .. entry.name .. " (file missing on GitHub)", 6)
+        warn("[xQi] download failed for " .. entry.name .. ": " .. tostring(lastErr))
         return false
     end
     local fn, err = loadstring(source, "=" .. entry.name)
