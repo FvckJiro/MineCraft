@@ -1,15 +1,5 @@
---[[
-    xQi | loader
-    One line for users:
-        loadstring(game:HttpGet("https://raw.githubusercontent.com/YOU/REPO/main/xQi-Loader.lua"))()
-
-    A supported free game loads straight away with no window. The window opens when the
-    game needs a key and there is no valid saved one, or when the game is not in the list.
-]]
-
 if not game:IsLoaded() then game.Loaded:Wait() end
 
---========================[ CONFIG ]========================--
 local Config = {
     Website   = "https://obsessionhub.vercel.app",        -- key site, no trailing slash
     GetKeyURL = "https://obsessionhub.vercel.app/getkey",
@@ -24,8 +14,6 @@ local Config = {
     KickOnExpire = true,
     RecheckSeconds = 30, -- never checks faster than every 30 seconds
 
-    -- name, file (inside ScriptBase) or url, requiresKey, placeIds = { Place ID, Universe ID }
-    -- add universal = true to one entry to use it for every unlisted game
     Scripts = {
         { name = "TS",   file = "TSR.lua",  requiresKey = false, placeIds = { 72858262610964, 10629695169 } },
         { name = "DB",   file = "DB.lua",   requiresKey = false, placeIds = { 15002061926, 5166944221 } },
@@ -51,7 +39,6 @@ local Config = {
         { name = "TFFA", file = "TFFA.lua", requiresKey = false, placeIds = { 120219252362013 } },
     },
 }
---==========================================================--
 
 local Players = game:GetService("Players")
 local HttpService = game:GetService("HttpService")
