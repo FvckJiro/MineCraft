@@ -15,7 +15,7 @@ local Config = {
     RecheckSeconds = 30, -- never checks faster than every 30 seconds
 
     Scripts = {
-        { name = "TS",   file = "TSR.lua",  requiresKey = false, placeIds = { 72858262610964, 10629695169 } },
+        { name = "SFA",   file = "SFA.lua",  requiresKey = false, placeIds = { 134649509355224, 10776692342 } },
         { name = "DB",   file = "DB.lua",   requiresKey = false, placeIds = { 15002061926, 5166944221 } },
         { name = "BASE", file = "BASE.lua", requiresKey = false, placeIds = { 114326934417838, 10765288803 } },
         { name = "AD",   file = "AD.lua",   requiresKey = false, placeIds = { 113290951185459, 10708913337 } },
