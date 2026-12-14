@@ -17,7 +17,7 @@ local Config = {
     Scripts = {
         { name = "SFA",   file = "SFA.lua",  requiresKey = false, placeIds = { 134649509355224, 10776692342 } },
         { name = "PD",   file = "PD.lua",   requiresKey = false, placeIds = { 7336302630, 2862098693 } },
-        { name = "BASE", file = "BASE.lua", requiresKey = false, placeIds = { 114326934417838, 10765288803 } },
+        { name = "APL", file = "APL.lua", requiresKey = false, placeIds = { 127888232241302, 10774764208 } },
         { name = "AD",   file = "AD.lua",   requiresKey = false, placeIds = { 113290951185459, 10708913337 } },
         { name = "KAU",  file = "KAU.lua",  requiresKey = false, placeIds = { 74968636725538, 10759415852 } },
         { name = "SAPP", file = "SAPP.lua", requiresKey = false, placeIds = { 135402322419238, 10769563057 } },
