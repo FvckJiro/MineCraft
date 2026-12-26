@@ -2,7 +2,7 @@ if not game:IsLoaded() then game.Loaded:Wait() end
 
 local Config = {
     Website   = "https://xqi-web.vercel.app/",        -- key site, no trailing slash
-    GetKeyURL = "https://xqi-web.vercel.app/",
+    GetKeyURL = "https://xqihub.vercel.app/",
 
     ScriptBase = "https://raw.githubusercontent.com/FvckJiro/MineCraft/refs/heads/main/src/",
     Discord   = "https://discord.gg/ZSzRAdpDNQ",          -- "" to hide the button
