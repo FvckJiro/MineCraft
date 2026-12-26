@@ -18,7 +18,7 @@ local Config = {
         { name = "SFA",   file = "SFA.lua",  requiresKey = false, placeIds = { 134649509355224, 10776692342 } },
         { name = "PD", placeIds = { 7336302630, 2862098693 },
             free = { name = "PD Freemium", file = "PD.lua",         requiresKey = false },
-            paid = { name = "PD Premium",  file = "PD_Premium.lua", requiresKey = true },
+            paid = { name = "PD Premium",  file = "PDM.lua", requiresKey = true },
         },
         { name = "APL", file = "APL.lua", requiresKey = false, placeIds = { 127888232241302, 10774764208 } },
         { name = "FSH",   file = "FSH.lua",   requiresKey = false, placeIds = { 5750914919, 16732694052 } },
