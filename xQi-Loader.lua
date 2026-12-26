@@ -16,7 +16,10 @@ local Config = {
 
     Scripts = {
         { name = "SFA",   file = "SFA.lua",  requiresKey = false, placeIds = { 134649509355224, 10776692342 } },
-        { name = "PD",   file = "PD.lua",   requiresKey = false, placeIds = { 7336302630, 2862098693 } },
+        { name = "PD", placeIds = { 7336302630, 2862098693 },
+            free = { name = "PD Freemium", file = "PD.lua",         requiresKey = false },
+            paid = { name = "PD Premium",  file = "PD_Premium.lua", requiresKey = true },
+        },
         { name = "APL", file = "APL.lua", requiresKey = false, placeIds = { 127888232241302, 10774764208 } },
         { name = "FSH",   file = "FSH.lua",   requiresKey = false, placeIds = { 5750914919, 16732694052 } },
         { name = "BB",  file = "BB.lua",  requiresKey = false, placeIds = { 13772394625, 4777817887 } },
@@ -30,7 +33,6 @@ local Config = {
         { name = "GF",   file = "GF.lua",   requiresKey = false, placeIds = { 75687962646869, 10766957927 } },
         { name = "GB",   file = "GB.lua",   requiresKey = false, placeIds = { 137629355240872, 10768652372 } },
         { name = "VS",   file = "VS.lua",   requiresKey = false, placeIds = { 100283815455755, 9224753153 } },
-        { name = "PD",   file = "PD.lua",   requiresKey = false, placeIds = { 7336302630, 2862098693 } },
         { name = "LTF",  file = "LTF.lua",  requiresKey = false, placeIds = { 118805555015549, 10684750879 } },
         { name = "AH",   file = "AH.lua",   requiresKey = false, placeIds = { 10148749921, 78515283254292 } },
         { name = "BFE",  file = "BFE.lua",  requiresKey = false, placeIds = { 74023858073178, 10766620257 } },
@@ -221,7 +223,10 @@ local function markVerified()
 end
 
 --========================[ no-window fast path ]========================--
-if detected then
+-- entries with free/paid always open the window so the user can pick
+local choices = detected and detected.free and detected.paid and detected or nil
+
+if detected and not choices then
     if not detected.requiresKey then
         notify("xQi", "Loading " .. detected.name .. "...")
         loadScript(detected)
@@ -390,6 +395,7 @@ local function setStatus(text, color)
 end
 
 if not detected then setStatus("Game not supported", BAD)
+elseif choices then setStatus("Choose a version", MUTED)
 else setStatus("Key required", BAD) end
 
 -- top bar
@@ -523,6 +529,57 @@ local function submit()
         busy = false
         say("Couldn't load the script - try again", BAD)
     end
+end
+
+if choices then
+    outline.Visible = false
+
+    local picker = frame(main, outline.Position, outline.Size, rgb(25, 25, 29), 7)
+    local panel = frame(picker, dim2(0, 1, 0, 1), dim2(1, -2, 1, -2), rgb(22, 22, 24), 7)
+    label(panel, dim2(0, 12, 0, 8), dim2(1, -24, 0, 20), "Choose your version", 16)
+
+    local freeButton = button(panel, dim2(0, 12, 0, 45), dim2(1, -24, 0, 80), "Freemium\nNo key needed")
+    local paidButton = button(panel, dim2(0, 12, 0, 137), dim2(1, -24, 0, 80), "Premium\nLicense key required", true)
+    local pickerMessage = label(panel, dim2(0, 12, 0, 229), dim2(1, -24, 0, 36), "", 14, MUTED, FONT_SMALL)
+    pickerMessage.TextWrapped = true
+
+    local backButton = button(header, dim2(1, -70, 0, 5), dim2(0, 62, 0, 25), "Back")
+
+    -- paid keys are bought, so the /getkey link is not offered here
+    getKeyButton.Visible = false
+    submitButton.Size = dim2(1, -24, 0, 34)
+
+    connect(freeButton.MouseButton1Click, function()
+        if busy or closed then return end
+        busy = true
+        pickerMessage.Text = "Loading " .. choices.free.name .. "..."
+        pickerMessage.TextColor3 = MUTED
+        if loadScript(choices.free) then
+            if Config.CloseAfterLoad then task.delay(0.6, close) end
+        else
+            busy = false
+            pickerMessage.Text = "Couldn't load the script - try again"
+            pickerMessage.TextColor3 = BAD
+        end
+    end)
+
+    connect(paidButton.MouseButton1Click, function()
+        if busy or closed then return end
+        detected = choices.paid
+        picker.Visible = false
+        outline.Visible = true
+        setStatus("Key required", BAD)
+        if keyBox.Text ~= "" then submit() end -- saved key: verify right away
+    end)
+
+    connect(backButton.MouseButton1Click, function()
+        if busy or closed then return end
+        detected = choices
+        outline.Visible = false
+        picker.Visible = true
+        say("")
+        setStatus("Choose a version", MUTED)
+    end)
 end
 
 connect(submitButton.MouseButton1Click, submit)
