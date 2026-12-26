@@ -2,6 +2,7 @@ const crypto = require("crypto");
 const redis = require("./_redis");
 const sha = s => crypto.createHash("sha256").update(String(s)).digest();
 const ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const UNITS = { minutes: 60, hours: 3600, days: 86400 };
 const part = () => Array.from({ length: 4 }, () => ABC[crypto.randomInt(ABC.length)]).join("");
 
 module.exports = async (req, res) => {
@@ -16,12 +17,15 @@ module.exports = async (req, res) => {
       await redis("INCR", fail); await redis("EXPIRE", fail, 900);
       return res.status(401).json({ error: "Wrong password" });
     }
-    const { action, key, days, note } = req.body || {};
+    const { action, key, days, amount, unit, prefix, note } = req.body || {};
     if (action === "create") {
-      const d = Number(days);
-      if (!Number.isInteger(d) || d < 0 || d > 3650) return res.status(400).json({ error: "Days must be 0-3650" });
-      const k = `XQI-${part()}-${part()}-${part()}`;
-      const exp = d ? Math.floor(Date.now() / 1000) + d * 86400 : 0;
+      const mult = UNITS[unit || "days"];
+      const n = Number(amount !== undefined ? amount : days);
+      if (!mult || !Number.isInteger(n) || n < 0 || n * mult > 3650 * 86400) return res.status(400).json({ error: "Duration must be a whole number, 0 = lifetime, max 3650 days" });
+      const pre = String(prefix || "AOZORA").trim().toUpperCase();
+      if (!/^[A-Z]{3,12}$/.test(pre)) return res.status(400).json({ error: "Prefix must be 3-12 letters (A-Z)" });
+      const k = `${pre}-${part()}-${part()}-${part()}`;
+      const exp = n ? Math.floor(Date.now() / 1000) + n * mult : 0;
       const value = JSON.stringify({ exp, note: String(note || "").slice(0, 100) });
       await redis("SET", "key:" + k, value, ...(exp ? ["EXAT", exp] : []));
       await redis("SADD", "keys", k);
