@@ -1,5 +1,5 @@
 const $ = id => document.getElementById(id);
-const tabs = ["home", "games", "license"];
+const tabs = ["home", "games", "license", "reset"];
 function show() {
   const t = tabs.includes(location.hash.slice(1)) ? location.hash.slice(1) : "home";
   tabs.forEach(x => $(x).hidden = x !== t);
@@ -23,3 +23,14 @@ fetch("/api/games").then(r => r.ok ? r.json() : Promise.reject()).then(games => 
   $("list").replaceChildren(...cards);
   $("search").oninput = () => cards.forEach(c => c.hidden = !c.textContent.toLowerCase().includes($("search").value.toLowerCase()));
 }).catch(() => $("list").textContent = "Couldn't load the game list.");
+
+$("rbtn").onclick = async () => {
+  const msg = $("rmsg"), btn = $("rbtn");
+  msg.textContent = "Checking..."; btn.disabled = true;
+  try {
+    const r = await fetch("/api/reset", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key: $("rkey").value }) });
+    const j = await r.json();
+    msg.textContent = j.message || j.error || "Something went wrong";
+  } catch { msg.textContent = "Can't reach the server, try again"; }
+  btn.disabled = false;
+};
