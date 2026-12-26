@@ -23,6 +23,7 @@ pre{overflow-x:auto;margin:14px 0 18px;padding:16px;background:#02060a;border:1p
 ol{list-style:none;counter-reset:n;padding:0;margin:8px 0 22px}
 li{counter-increment:n;display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #16222e}
 li::before{content:counter(n);width:28px;height:28px;border-radius:50%;background:#ff283722;color:#ff6571;display:grid;place-items:center;font-size:13px;flex:none}
+select{background:#02060a;color:#eef3f8;border:1px solid #1c2a38;border-radius:12px;padding:12px;font:inherit;margin:6px 0}
 input{width:100%;background:#02060a;color:#eef3f8;border:1px solid #1c2a38;border-radius:12px;padding:12px;font:inherit;margin:6px 0}
 [hidden]{display:none!important}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid #1c2a38;padding:12px 0}
