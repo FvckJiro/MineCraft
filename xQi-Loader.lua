@@ -103,7 +103,7 @@ local REASONS = {
     bad_request = "Wrong key format",
 }
 
--- returns ok, reason, transient (transient = the server gave no verdict)
+-- returns ok, reason, transient (transient = the server gave no verdict), secondsLeft (ok only, nil = lifetime)
 local function verifyKey(key)
     key = tostring(key or ""):gsub("%s+", ""):upper()
     if not key:match(KEY_PATTERN) then return false, "Wrong key format" end
@@ -124,24 +124,43 @@ local function verifyKey(key)
 
     local decoded, data = pcall(HttpService.JSONDecode, HttpService, response.Body)
     if not decoded or type(data) ~= "table" then return false, "Bad server response", true end
-    if data.valid then return true end
+    if data.valid then return true, nil, nil, tonumber(data.left) end -- 4th value: seconds left, nil = lifetime
     return false, REASONS[data.reason] or "Key is invalid or expired"
 end
 
 local keyWatchStarted = false
-local function startKeyWatch(key)
+local function startKeyWatch(key, secondsLeft)
     if not Config.KickOnExpire or keyWatchStarted then return end
     keyWatchStarted = true
+    local interval = math.max(30, Config.RecheckSeconds or 180)
+
+    local function kick(text)
+        pcall(function() LocalPlayer:Kick("\n[xQi]\n" .. text .. "\nGet a new key to keep playing.") end)
+    end
+
     task.spawn(function()
+        local untilCheck = interval  -- server recheck catches revokes
+        local untilExpiry = secondsLeft -- exact expiry timer, nil = lifetime key
         while true do
-            task.wait(math.max(30, Config.RecheckSeconds or 180))
-            local ok, _, transient = verifyKey(key)
-            -- kick only on a clear rejection, never because of a network problem
-            if not ok and not transient then
-                pcall(function()
-                    LocalPlayer:Kick("\n[xQi]\nYour key expired or is no longer valid.\nGet a new key to keep playing.")
-                end)
+            local step = untilCheck
+            if untilExpiry and untilExpiry < step then step = untilExpiry end
+            local waited = task.wait(math.max(step, 0.1))
+            untilCheck = untilCheck - waited
+            if untilExpiry then untilExpiry = untilExpiry - waited end
+
+            if untilExpiry and untilExpiry <= 0 then
+                kick("Your key has expired.")
                 break
+            end
+            if untilCheck <= 0 then
+                local ok, _, transient, left = verifyKey(key)
+                -- kick only on a clear rejection, never because of a network problem
+                if not ok and not transient then
+                    kick("Your key expired or is no longer valid.")
+                    break
+                end
+                if ok then untilExpiry = left end -- resync with the server clock
+                untilCheck = interval
             end
         end
     end)
@@ -233,11 +252,14 @@ if detected and not choices then
         return
     end
     local saved = loadSavedKey()
-    if saved ~= "" and verifyKey(saved) then
-        markVerified()
-        notify("xQi", "Key verified - loading " .. detected.name)
-        if loadScript(detected) then startKeyWatch(saved) end
-        return
+    if saved ~= "" then
+        local savedOk, _, _, savedLeft = verifyKey(saved)
+        if savedOk then
+            markVerified()
+            notify("xQi", "Key verified - loading " .. detected.name)
+            if loadScript(detected) then startKeyWatch(saved, savedLeft) end
+            return
+        end
     end
 end
 
@@ -501,7 +523,7 @@ local function submit()
     submitButton.Text = "Checking..."
     say("Checking your key...")
 
-    local valid, reason, transient = verifyKey(key)
+    local valid, reason, transient, secondsLeft = verifyKey(key)
     if closed then return end
     submitButton.Text = "Submit"
 
@@ -523,7 +545,7 @@ local function submit()
     say("Key verified! Loading " .. gameName.Text .. "...", GOOD)
     if loadScript(detected) then
         -- stays busy so the script cannot be loaded twice
-        if detected.requiresKey then startKeyWatch(key) end
+        if detected.requiresKey then startKeyWatch(key, secondsLeft) end
         if Config.CloseAfterLoad then task.delay(0.6, close) end
     else
         busy = false
