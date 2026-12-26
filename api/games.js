@@ -5,7 +5,9 @@ module.exports = async (req, res) => {
     const r = await fetch("https://games.roblox.com/v1/games?universeIds=" + IDS.join(","));
     if (!r.ok) throw new Error(r.status);
     const { data } = await r.json();
+    const t = await fetch("https://thumbnails.roblox.com/v1/games/icons?size=150x150&format=Png&universeIds=" + IDS.join(","));
+    const icons = new Map(t.ok ? (await t.json()).data.map(i => [i.targetId, i.imageUrl]) : []);
     res.setHeader("Cache-Control", "s-maxage=3600");
-    res.status(200).json(data.map(g => g.name));
+    res.status(200).json(data.map(g => ({ name: g.name, icon: icons.get(g.id) })));
   } catch { res.status(502).json({ error: "roblox_unavailable" }); }
 };
