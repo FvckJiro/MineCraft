@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/style.css"><meta name="robots" content="noindex"><title>xQi admin</title></head><body>
+<main><h2>Key generator</h2><div class="card">
+<input id="pw" type="password" placeholder="Admin password">
+<input id="days" type="number" min="0" value="0" placeholder="Days (0 = lifetime)"><small>Days, 0 = lifetime</small>
+<input id="note" placeholder="Note, e.g. buyer's Discord name">
+<button class="pri" id="make">Generate key</button> <button id="load">Show keys</button>
+<p id="out" style="margin-top:12px"></p></div><div id="keys"></div></main>
+<script>
+const $ = id => document.getElementById(id);
+async function api(body) {
+  const r = await fetch("/api/admin", { method: "POST", headers: { "Content-Type": "application/json", Authorization: $("pw").value }, body: JSON.stringify(body) });
+  const j = await r.json(); if (!r.ok) throw new Error(j.error); return j;
+}
+const run = f => () => f().catch(e => $("out").textContent = e.message);
+function el(tag, text, click) { const e = document.createElement(tag); e.textContent = text; e.onclick = click; return e; }
+function draw({ list }) {
+  $("keys").replaceChildren(...list.map(k => {
+    const row = el("div", ""); row.className = "row";
+    row.append(el("span", [k.key, k.note, k.exp ? "until " + new Date(k.exp * 1000).toLocaleDateString() : "lifetime", k.bound ? "device locked" : "unused"].join(" · ")),
+      el("button", "Reset device", run(async () => draw(await api({ action: "reset", key: k.key })))),
+      el("button", "Revoke", run(async () => draw(await api({ action: "revoke", key: k.key })))));
+    return row;
+  }));
+}
+$("make").onclick = run(async () => { const { key } = await api({ action: "create", days: +$("days").value, note: $("note").value }); $("out").textContent = key; draw(await api({ action: "list" })); });
+$("load").onclick = run(async () => draw(await api({ action: "list" })));
+</script></body></html>
