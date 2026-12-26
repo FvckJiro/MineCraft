@@ -41,5 +41,5 @@ module.exports = async (req, res) => {
       else { await redis("SREM", "keys", k); await redis("DEL", "hw:" + k); }
     }
     res.status(200).json({ list });
-  } catch (e) { console.error(e); res.status(500).json({ error: "Server error: check the database setup" }); }
+  } catch (e) { console.error(e); res.status(500).json({ error: "Server error: check the database setup (" + String((e && e.message) || e).slice(0, 120) + ")" }); }
 };
