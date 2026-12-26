@@ -1,8 +1,8 @@
 if not game:IsLoaded() then game.Loaded:Wait() end
 
 local Config = {
-    Website   = "https://obsessionhub.vercel.app",        -- key site, no trailing slash
-    GetKeyURL = "https://obsessionhub.vercel.app/getkey",
+    Website   = "https://xqihub.vercel.app/",        -- key site, no trailing slash
+    GetKeyURL = "https://xqihub.vercel.app/",
 
     ScriptBase = "https://raw.githubusercontent.com/FvckJiro/MineCraft/refs/heads/main/src/",
     Discord   = "https://discord.gg/ZSzRAdpDNQ",          -- "" to hide the button
