@@ -1,0 +1,5 @@
+{
+  "cleanUrls": true,
+  "rewrites": [{ "source": "/check-key", "destination": "/api/check-key" }],
+  "redirects": [{ "source": "/getkey", "destination": "/#license", "permanent": false }]
+}
