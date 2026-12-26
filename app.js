@@ -12,6 +12,14 @@ const line = SITE.loaderUrl && `loadstring(game:HttpGet("${SITE.loaderUrl}"))()`
 $("loader").textContent = line || "Loader link not set yet";
 $("copy").hidden = !line;
 $("copy").onclick = () => navigator.clipboard.writeText(line).then(() => $("copy").textContent = "Copied");
-fetch("/api/games").then(r => r.ok ? r.json() : Promise.reject()).then(names => {
-  $("list").replaceChildren(...names.map(n => Object.assign(document.createElement("div"), { className: "card", textContent: n })));
+fetch("/api/games").then(r => r.ok ? r.json() : Promise.reject()).then(games => {
+  const cards = games.map(g => {
+    const card = Object.assign(document.createElement("div"), { className: "game" });
+    const img = Object.assign(document.createElement("img"), { alt: "", src: g.icon || "" });
+    img.onerror = () => img.style.visibility = "hidden";
+    card.append(img, Object.assign(document.createElement("b"), { textContent: g.name }));
+    return card;
+  });
+  $("list").replaceChildren(...cards);
+  $("search").oninput = () => cards.forEach(c => c.hidden = !c.textContent.toLowerCase().includes($("search").value.toLowerCase()));
 }).catch(() => $("list").textContent = "Couldn't load the game list.");

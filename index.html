@@ -1,8 +1,9 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/style.css"><title>xQi — Roblox scripts</title></head><body>
 <nav><b>xQ<span>i</span></b><button data-t="home">Home</button><button data-t="games">Games Supported</button><button data-t="license">License</button></nav>
 <main>
-<section id="home"><h1>One loader.<br>Every xQi script.</h1><p>Paste one line, and xQi picks the script for the game you are in.</p>
-<div class="card"><b>Loader</b><pre id="loader"></pre><button class="pri" id="copy">Copy loader</button></div></section>
-<section id="games" hidden><h2>Games Supported</h2><div class="grid" id="list"><p>Loading…</p></div></section>
-<section id="license" hidden><h2>License</h2><div class="card"><p>Join our Discord to get a license key.</p><ol style="margin:12px 0 18px 20px"><li>Join the Discord server.</li><li>Ask for a license key there.</li><li>Run the loader and paste your key.</li></ol><a class="btn pri" id="dc" target="_blank" rel="noopener">Join Discord</a></div></section>
+<section id="home"><div class="split"><div><span class="tag">Roblox script loader</span><h1>One loader.<br><span>Every script.</span></h1><p class="lead">Paste one line, and xQi picks the script for the game you are in.</p><a class="btn pri" href="#games">See supported games</a></div>
+<div class="term"><div class="bar"><u></u><u></u><u></u><small>loader.lua</small></div><pre id="loader"></pre><button id="copy">Copy loader</button></div></div>
+<div class="steps"><div class="card"><i>1</i><h3>Copy</h3><p>Grab the loader line from this page.</p></div><div class="card"><i>2</i><h3>Execute</h3><p>Paste it in your executor inside a supported game.</p></div><div class="card"><i>3</i><h3>Play</h3><p>The matching xQi script loads for that game.</p></div></div></section>
+<section id="games" hidden><h2>Games Supported</h2><input id="search" class="search" placeholder="Search games" aria-label="Search games"><div class="grid" id="list"><p>Loading…</p></div></section>
+<section id="license" hidden><h2>License</h2><div class="steps"><div class="card"><i>1</i><h3>Join</h3><p>Join the xQi Discord server.</p></div><div class="card"><i>2</i><h3>Ask</h3><p>Ask for a license key there.</p></div><div class="card"><i>3</i><h3>Paste</h3><p>Run the loader and paste your key.</p></div></div><div class="actions"><a class="btn pri" id="dc" target="_blank" rel="noopener">Join Discord</a></div></section>
 </main><script src="/config.js"></script><script src="/app.js"></script></body></html>
